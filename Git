@@ -1,0 +1,100 @@
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "ItemSpawner"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main frame (smaller size)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 120)
+frame.Position = UDim2.new(0.5, -110, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Rounded corners
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+-- Blue outline
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 3
+stroke.Color = Color3.fromRGB(0, 170, 255)
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.3, 0)
+title.BackgroundTransparency = 1
+title.Text = "MM2 SPAWNER"
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(0, 170, 255)
+title.Parent = frame
+
+-- Spawn button (smaller)
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.6, 0, 0.3, 0)
+button.Position = UDim2.new(0.2, 0, 0.45, 0)
+button.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+button.Text = "SPAWN"
+button.TextScaled = true
+button.Font = Enum.Font.GothamBold
+button.TextColor3 = Color3.new(1, 1, 1)
+button.AutoButtonColor = false
+button.Parent = frame
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 8)
+buttonCorner.Parent = button
+
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Color = Color3.fromRGB(0, 220, 255)
+btnStroke.Thickness = 2
+btnStroke.Parent = button
+
+-- Footer
+local footer = Instance.new("TextLabel")
+footer.Size = UDim2.new(1, 0, 0.2, 0)
+footer.Position = UDim2.new(0, 0, 0.8, 0)
+footer.BackgroundTransparency = 1
+footer.Text = "Made By @IngeniousSkidder On TikTok"
+footer.TextScaled = true
+footer.Font = Enum.Font.Gotham
+footer.TextColor3 = Color3.fromRGB(200, 200, 200)
+footer.Parent = frame
+
+-- Hover effect
+button.MouseEnter:Connect(function()
+    button.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+end)
+button.MouseLeave:Connect(function()
+    button.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+end)
+
+-- Sound effect
+local clickSound = Instance.new("Sound")
+clickSound.SoundId = "rbxassetid://12222005" -- click sound
+clickSound.Volume = 1
+clickSound.Parent = button
+
+-- Button functionality (fake spawner logic)
+button.MouseButton1Click:Connect(function()
+    clickSound:Play()
+    local WeaponOwnedRange = { min = 1, max = 150 }
+    local DataBase = require(game.ReplicatedStorage.Database.Sync.Item)
+    local PlayerData = require(game.ReplicatedStorage.Modules.ProfileData)
+    local newOwned = {}
+    for i, _ in pairs(DataBase) do
+        newOwned[i] = math.random(WeaponOwnedRange.min, WeaponOwnedRange.max)
+    end
+    local PlayerWeapons = PlayerData.Weapons
+    game:GetService("RunService"):BindToRenderStep("InventoryUpdate", 0, function()
+        PlayerWeapons.Owned = newOwned
+    end)
+    player.Character:BreakJoints()
+end)
